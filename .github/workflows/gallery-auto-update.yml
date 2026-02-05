@@ -5,8 +5,7 @@ on:
     paths:
       - 'assets/images/**'
     branches:
-      - main
-      - master
+      - final
   workflow_dispatch:
 
 permissions:
@@ -20,10 +19,21 @@ jobs:
     - name: Checkout code
       uses: actions/checkout@v4
 
+    - name: Setup Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.10'
+
+    - name: Install Python Dependencies
+      run: pip install Pillow
+
     - name: Setup Node.js
       uses: actions/setup-node@v4
       with:
         node-version: '20'
+
+    - name: Generate Thumbnails
+      run: python tools/generate_thumbnails.py
 
     - name: Update Gallery Data
       run: node tools/generate-gallery.js
@@ -31,7 +41,7 @@ jobs:
     - name: Commit and Push changes
       uses: stefanzweifel/git-auto-commit-action@v5
       with:
-        commit_message: "📸 Auto-update gallery [skip ci]"
+        commit_message: "📸 Auto-create thumbnails & update gallery [skip ci]"
         file_pattern: 'assets/js/gallery-data.js'
 
 
